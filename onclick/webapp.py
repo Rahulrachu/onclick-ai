@@ -112,6 +112,10 @@ class Bridge:
         finally:
             self._post("spoken", {})
 
+    def check_update(self):
+        from . import updates
+        return updates.check()
+
     def stop(self):
         if self._agent:
             self._agent.stop()

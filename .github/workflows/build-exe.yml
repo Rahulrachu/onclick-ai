@@ -66,6 +66,11 @@ jobs:
         with: { python-version: "3.12" }
       - name: Install
         run: pip install -r requirements-dev.txt
+      - name: Stamp build time
+        shell: pwsh
+        run: |
+          $t = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss')
+          Set-Content -Path onclick/_build.py -Value "BUILD_TIME = '$t'"
       - name: Build OnClickAI.exe (window) and OnClickAI-cli.exe (terminal)
         run: |
           pyinstaller --noconfirm --onefile --windowed --name OnClickAI --collect-all playwright --collect-all webview --collect-all sounddevice --collect-all pywinauto --hidden-import comtypes --hidden-import _sounddevice_data --add-data "onclick/ui;onclick/ui" run.py

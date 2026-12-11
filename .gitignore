@@ -7,3 +7,4 @@ dist/
 *.spec.bak
 .pytest_cache/
 workspace/
+_build.py

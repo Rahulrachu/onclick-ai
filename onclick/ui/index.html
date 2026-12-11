@@ -107,6 +107,7 @@ input,select{width:100%;height:38px;background:var(--card);border:1px solid var(
     <button class="ibtn" onclick="newChat()">＋ New chat</button>
     <button class="ibtn" onclick="openSettings()">⚙ Settings</button>
   </header>
+  <div id="upd" style="display:none;background:#1f3a2a;color:#cfe;padding:6px 14px;font-size:13px">A newer OnClick AI build is available. <a href="#" onclick="api().open_url(updUrl);return false" style="color:#8f8">Download</a></div>
   <main id="main"><div class="feed" id="feed">
     <div class="hero" id="hero">
       <h1>What should I do for you?</h1>
@@ -300,7 +301,9 @@ async function saveSettings(){
   closeOv('ov-settings');
 }
 window.addEventListener('pywebviewready', async ()=>{ const c=await api().get_config();
-  const L=await api().languages(); $('lang').innerHTML=Object.entries(L).map(([k,v])=>`<option value="${k}" ${k===c.voice_language?'selected':''}>${v}</option>`).join(''); if(!c.ready) openSettings(); $('input').focus(); });
+  const L=await api().languages(); $('lang').innerHTML=Object.entries(L).map(([k,v])=>`<option value="${k}" ${k===c.voice_language?'selected':''}>${v}</option>`).join(''); if(!c.ready) openSettings(); $('input').focus();
+  api().check_update().then(u=>{ if(u&&u.available){ updUrl=u.url; $('upd').style.display='block'; } }).catch(()=>{}); });
+let updUrl='';
 </script>
 </body>
 </html>

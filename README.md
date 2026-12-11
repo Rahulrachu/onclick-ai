@@ -96,3 +96,7 @@ prompt → model plans → tool call → real action (browser / shell / Blender 
 - Parallel sub-agents for research-heavy tasks
 
 First run: if no API key is set, Settings opens with a link to get a free Gemini key.
+
+
+## Update check
+The window checks the `latest` release on startup and shows a banner when a newer build exists. Needs the release to be reachable without a login; while the repo is private the check stays silent. No global hotkey or tray icon yet.

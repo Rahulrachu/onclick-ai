@@ -32,7 +32,9 @@ def check(timeout: float = 5.0, current: str | None = None) -> dict:
         if r.status_code != 200:
             out["error"] = f"HTTP {r.status_code}"
             return out
-        pub = r.json().get("published_at") or ""
+        data = r.json()
+        # The "latest" release is re-used by every build, so published_at never moves; asset upload time does.
+        pub = max([a.get("updated_at") or "" for a in data.get("assets", [])] or [""]) or data.get("published_at") or ""
         out["published"] = pub
         # The release is published right after the build finishes, so allow 30 min of slack before
         # calling our own build "old". ISO-8601 UTC strings compare lexicographically.

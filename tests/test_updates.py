@@ -31,3 +31,9 @@ def test_private_or_offline_is_quiet(monkeypatch):
     monkeypatch.setattr(updates.requests, "get", boom)
     r = updates.check(current="2026-12-01T10:00:00")
     assert r["available"] is False and "error" in r
+
+
+def test_uses_asset_time_not_publish_time(monkeypatch):
+    d = {"published_at": "2026-10-10T10:00:00Z", "assets": [{"updated_at": "2026-12-11T10:00:00Z"}]}
+    monkeypatch.setattr(updates.requests, "get", lambda *a, **k: R(200, d))
+    assert updates.check(current="2026-12-01T10:00:00")["available"] is True

@@ -101,6 +101,7 @@ class Config:
     base_url: str = ""
     blender_path: str = ""
     max_steps: int = 40
+    hotkey: str = "ctrl+alt+space"  # global shortcut that brings the window to the front
     # Actions that spend money, send messages, or delete things always ask first unless this is on.
     auto_approve_risky: bool = False
     browser_channel: str = "msedge" if sys.platform == "win32" else "chromium"

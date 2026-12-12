@@ -210,4 +210,20 @@ def main():
     window = webview.create_window("OnClick AI", url=str(ui_path()), js_api=bridge, width=1080, height=760,
                                    min_size=(720, 520), background_color="#0b0c10")
     bridge._window = window
+
+    def summon():
+        try:
+            window.restore()
+            window.show()
+            window.on_top = True
+            window.on_top = False
+            window.evaluate_js("document.querySelector('textarea,input')&&document.querySelector('textarea,input').focus()")
+        except Exception:
+            pass
+
+    from . import hotkey
+    try:
+        hotkey.start(Config.load().hotkey or "ctrl+alt+space", summon)
+    except Exception:
+        pass
     webview.start()

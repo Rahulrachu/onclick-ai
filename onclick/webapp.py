@@ -226,4 +226,9 @@ def main():
         hotkey.start(Config.load().hotkey or "ctrl+alt+space", summon)
     except Exception:
         pass
+    from . import tray
+    try:
+        tray.start(summon, lambda: window.destroy())
+    except Exception:
+        pass
     webview.start()

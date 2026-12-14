@@ -91,12 +91,14 @@ prompt → model plans → tool call → real action (browser / shell / Blender 
 ## Roadmap
 
 - Resumable runs with full tool state
-- Accessibility-tree control of Windows apps (faster and more reliable than clicking pixels)
 - Blender add-on mode (drive the open Blender window live)
 - Parallel sub-agents for research-heavy tasks
 
 First run: if no API key is set, Settings opens with a link to get a free Gemini key.
 
+
+## Code signing
+The exe is unsigned for now; SmartScreen will warn on first run. Plan and options: [docs/SIGNING.md](docs/SIGNING.md).
 
 ## Update check
 The window checks the `latest` release on startup and shows a banner when a newer build exists. Needs the release to be reachable without a login; while the repo is private the check stays silent.

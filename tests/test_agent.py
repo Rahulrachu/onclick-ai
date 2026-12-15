@@ -113,3 +113,12 @@ def test_ui_has_markdown_and_copy():
     from pathlib import Path
     h = (Path(__file__).parent.parent / "onclick" / "ui" / "index.html").read_text(encoding="utf-8")
     assert "function md(" in h and "copybtn" in h and "addText(" in h
+
+
+def test_repeated_identical_call_gets_loop_nudge(tmp_path):
+    call = lambda i: LLMReply(tool_calls=[ToolCall(str(i), "list_files", {"path": "."})])
+    agent, _ = make(tmp_path, [call(1), call(2), call(3), LLMReply(text="ok")])
+    agent.run("go")
+    tools = [m["content"] for m in agent.messages if m["role"] == "tool"]
+    assert "looping" not in tools[1]
+    assert "looping" in tools[2]

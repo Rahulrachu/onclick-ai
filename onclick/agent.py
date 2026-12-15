@@ -101,6 +101,7 @@ class Agent:
                 self.on_event("tool", {"name": call.name, "args": call.arguments})
                 result = self._execute(call.name, call.arguments)
                 result = self._track_failure(call.name, result)
+                result = self._track_repeat(call.name, call.arguments, result)
                 self.on_event("result", {"name": call.name, "text": result.text[:600], "files": result.files,
                                          "has_image": bool(result.image_png),
                                          "image": result.image_data_url() if call.name in ("blender_run_script", "browser_screenshot", "screenshot") else None})
@@ -132,6 +133,20 @@ class Agent:
         if counts[name] >= 2:
             result.text += (f"\n[{name} has now failed {counts[name]} times in a row. Do not repeat the same call: "
                             "use a different tool or different arguments, or explain the blocker to the user.]")
+        return result
+
+    def _track_repeat(self, name: str, args: dict, result: ToolResult) -> ToolResult:
+        """Break loops: the same call with the same output 3 times in a row gets a nudge."""
+        try:
+            key = (name, json.dumps(args, sort_keys=True, default=str), result.text[:300])
+        except Exception:
+            return result
+        hist = self.__dict__.setdefault("_recent_calls", [])
+        hist.append(key)
+        del hist[:-3]
+        if len(hist) == 3 and hist[0] == hist[1] == hist[2]:
+            result.text += ("\n[This exact call has returned the same output 3 times. You are looping: "
+                            "change approach, or tell the user what is blocking you.]")
         return result
 
     def _prune_images(self, keep: int = 2) -> None:

@@ -37,11 +37,18 @@ def add_turn(chat_id: str, prompt: str, answer: str) -> None:
         old.unlink(missing_ok=True)
 
 
-def list_chats() -> list[dict]:
+def list_chats(query: str = "") -> list[dict]:
+    """Newest first; a non-empty query keeps chats whose title, prompts or answers contain it."""
     out = []
+    q = (query or "").strip().lower()
     for f in _dir().glob("*.json"):
         try:
             d = json.loads(f.read_text(encoding="utf-8"))
+            if q:
+                hay = (d.get("title", "") + " " + " ".join(
+                    t.get("prompt", "") + " " + t.get("answer", "") for t in d.get("turns", []))).lower()
+                if q not in hay:
+                    continue
             out.append({"id": d["id"], "title": d.get("title", ""), "updated": d.get("updated", 0), "turns": len(d.get("turns", []))})
         except (OSError, ValueError, KeyError):
             continue

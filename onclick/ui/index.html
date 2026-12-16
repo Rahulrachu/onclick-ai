@@ -162,7 +162,7 @@ input,select{width:100%;height:38px;background:var(--card);border:1px solid var(
 </div></div>
 
 <div class="ov" id="ov-hist"><div class="modal">
-  <h3>Recent chats</h3><div id="hist-list" style="max-height:50vh;overflow-y:auto"></div>
+  <h3>Recent chats</h3><input id="hist-q" placeholder="Search chats…" oninput="openHistory()" style="width:100%;margin:6px 0;padding:8px;border-radius:8px;border:1px solid #333;background:#15151c;color:inherit"><div id="hist-list" style="max-height:50vh;overflow-y:auto"></div>
   <div class="row"><button class="ibtn" onclick="closeOv('ov-hist')">Close</button></div>
 </div></div>
 <div class="ov lightbox" id="ov-img" onclick="closeOv('ov-img')"><img id="lb"></div>
@@ -272,8 +272,8 @@ function sendOrStop(){
 }
 function useChip(el){ $('input').value=el.querySelector('span').textContent; autosize(); $('input').focus(); }
 async function openHistory(){
-  const l=await api().list_history();
-  $('hist-list').innerHTML=l.length?l.map(c=>`<div class="chip" style="margin:6px 0;display:flex;justify-content:space-between;gap:10px"><span onclick="openChat('${c.id}')" style="cursor:pointer;flex:1">${esc(c.title)||'(untitled)'}<div class="small">${new Date(c.updated*1000).toLocaleString()} · ${c.turns} message${c.turns===1?'':'s'}</div></span><span onclick="delChat('${c.id}')" title="Delete" style="cursor:pointer">🗑</span></div>`).join(''):'<p class="small">No saved chats yet.</p>';
+  const qe=$('hist-q'); const l=await api().list_history(qe?qe.value:'');
+  $('hist-list').innerHTML=l.length?l.map(c=>`<div class="chip" style="margin:6px 0;display:flex;justify-content:space-between;gap:10px"><span onclick="openChat('${c.id}')" style="cursor:pointer;flex:1">${esc(c.title)||'(untitled)'}<div class="small">${new Date(c.updated*1000).toLocaleString()} · ${c.turns} message${c.turns===1?'':'s'}</div></span><span onclick="delChat('${c.id}')" title="Delete" style="cursor:pointer">🗑</span></div>`).join(''):'<p class="small">'+(qe&&qe.value?'No chats match.':'No saved chats yet.')+'</p>';
   $('ov-hist').classList.add('show');
 }
 async function openChat(id){

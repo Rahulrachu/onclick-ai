@@ -124,8 +124,8 @@ class Bridge:
         self._chat_id, self._prior = history.new_id(), []
         self._jobs.put(("reset", None))
 
-    def list_history(self):
-        return history.list_chats()
+    def list_history(self, query: str = ""):
+        return history.list_chats(query)
 
     def open_chat(self, chat_id: str):
         d = history.load(chat_id)

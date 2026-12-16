@@ -14,3 +14,15 @@ def test_history_roundtrip(tmp_path, monkeypatch):
     history.delete(cid)
     assert history.list_chats() == [] and history.load(cid) is None
     assert history.load("../../etc/passwd") is None
+
+
+def test_history_search(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    a, b = history.new_id(), history.new_id()
+    history.add_turn(a, "tidy my downloads", "Moved 12 files.")
+    history.add_turn(b, "render a house", "Saved house.png")
+    assert len(history.list_chats()) == 2
+    assert [c["id"] for c in history.list_chats("HOUSE")] == [b]
+    assert [c["id"] for c in history.list_chats("12 files")] == [a]
+    assert history.list_chats("zzz") == []

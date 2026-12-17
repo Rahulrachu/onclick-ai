@@ -33,7 +33,7 @@ Pick a model with vision (Gemini, GPT-4.1, Claude) for screen control and checki
 |---|---|---|
 | Browser | open, snapshot, click, type, select, press, scroll, back, screenshot | Flights, hotels, shopping, forms, any website. Uses your installed Edge with its own saved profile, so a site you sign into once stays signed in. |
 | Web | web_search, fetch_url | Fast lookups without opening a browser |
-| System | run_command (PowerShell), open_app, read/write/list files, ask_user | Installing software (winget, pip), scripts, coding projects |
+| System | run_command (PowerShell), open_app, read/write/list/move files (move_files with globs, never overwrites), ask_user | Installing software (winget, pip), scripts, coding projects |
 | Blender | blender_run_script, blender_open | Writes bpy scripts, builds the scene, renders a PNG, looks at the render, and fixes it |
 | Windows look | windows_settings: dark/light mode, transparency, taskbar alignment and auto-hide, wallpaper, accent color, one-call macOS-style setup (dock, translucent taskbar, Quick Look, PowerToys, Seelen UI) | "Make my PC dark mode and look like a Mac" |
 | Desktop | screenshot, mouse_click, mouse_drag, type_text, press_keys, scroll, wait | Any app without a better route |

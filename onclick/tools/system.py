@@ -1,7 +1,9 @@
 """Shell, files, apps, and asking the user."""
 from __future__ import annotations
 
+import glob
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -70,6 +72,27 @@ def tools(ctx):
         rows = [f"{'[dir] ' if c.is_dir() else ''}{c.name}" for c in sorted(p.iterdir())[:300]]
         return ToolResult(f"{p}\n" + "\n".join(rows))
 
+    def move_files(source: str, destination: str) -> ToolResult:
+        """Move files matching source (glob allowed, e.g. inbox/*.txt) into the destination folder. Never overwrites."""
+        src = resolve(source)
+        matches = sorted(glob.glob(str(src))) if any(c in source for c in "*?[") else ([str(src)] if src.exists() else [])
+        if not matches:
+            return ToolResult(f"Nothing matches: {src}")
+        dest = resolve(destination)
+        dest.mkdir(parents=True, exist_ok=True)
+        moved, skipped = [], []
+        for m in matches:
+            target = dest / Path(m).name
+            if target.exists():
+                skipped.append(Path(m).name)
+                continue
+            shutil.move(m, str(target))
+            moved.append(Path(m).name)
+        msg = f"Moved {len(moved)} item(s) to {dest}: {', '.join(moved) or 'none'}"
+        if skipped:
+            msg += f". Skipped (already exist there): {', '.join(skipped)}"
+        return ToolResult(msg)
+
     def ask_user(question: str) -> ToolResult:
         answer = ctx.ask_user(question)
         return ToolResult(f"User answered: {answer}" if answer else "User gave no answer.")
@@ -101,6 +124,15 @@ def tools(ctx):
         except ValueError:
             return f"Writes outside the OnClickAI folder: {p}" if p.exists() else None
 
+    def move_risk(args: dict):
+        for key in ("source", "destination"):
+            p = resolve(args.get(key, ""))
+            try:
+                p.resolve().relative_to(ctx.workspace.resolve())
+            except ValueError:
+                return f"Moves files outside the OnClickAI folder: {p}"
+        return None
+
     plan_tool = Tool("update_plan", "Show the user a live checklist. Call at the start with 3-7 steps, then again whenever a step starts, finishes or fails. Mark a step done only after a tool result verifies it. If a step fails twice, change approach and say so in the plan.",
                      params(["steps"], steps={"type": "array", "items": {"type": "object", "properties": {"step": {"type": "string"}, "status": {"type": "string", "enum": ["pending", "doing", "done", "failed"]}}, "required": ["step"]}}), update_plan)
     shell = "PowerShell" if IS_WIN else "bash"
@@ -113,6 +145,8 @@ def tools(ctx):
         Tool("read_file", "Read a text file. Relative paths are inside the OnClickAI workspace.", params(["path"], path={"type": "string"}), read_file),
         Tool("write_file", "Create or overwrite a text file. Relative paths are inside the OnClickAI workspace.",
              params(["path", "content"], path={"type": "string"}, content={"type": "string"}), write_file, risk=write_risk),
+        Tool("move_files", "Move files or folders into a destination folder (created if needed). source may be a glob like inbox/*.txt. Never overwrites. Prefer this over shell mv for organising files.",
+             params(["source", "destination"], source={"type": "string"}, destination={"type": "string"}), move_files, risk=move_risk),
         Tool("list_dir", "List a folder's contents.", params([], path={"type": "string"}), list_dir),
         Tool("ask_user", "Ask the user a question and wait for their answer. Use for missing details (dates, names, budget, which option), one-time codes, and choices only they can make.",
              params(["question"], question={"type": "string"}), ask_user),

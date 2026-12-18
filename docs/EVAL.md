@@ -4,6 +4,15 @@ Written by CI (tests/eval/run_eval.py). Newest first.
 
 
 
+## 2026-12-18 - ollama/qwen2.5:7b: 4/4 passed
+
+| task | result | tool calls | seconds | note |
+|---|---|---|---|---|
+| write_file | pass | 1 | 144 |  |
+| fetch_fact | pass | 1 | 123 |  |
+| run_code | pass | 3 | 148 |  |
+| organize | pass | 2 | 134 |  |
+
 ## 2026-12-17 - ollama/qwen2.5:7b: 4/4 passed
 
 | task | result | tool calls | seconds | note |

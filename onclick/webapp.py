@@ -163,11 +163,13 @@ class Bridge:
 
     def _post(self, kind: str, data: dict):
         self._js("onEvent", kind, data)
-        if kind == "done" and data.get("text") and self._last_prompt:
+        answer = history.answer_for_event(kind, data)
+        if answer is not None and self._last_prompt:
             try:
-                history.add_turn(self._chat_id, self._last_prompt, data["text"])
+                history.add_turn(self._chat_id, self._last_prompt, answer)
             except OSError:
                 pass
+            self._last_prompt = ""  # one saved turn per prompt (error is followed by done)
         # Read the final answer of a spoken request aloud in the language it was asked in.
         if kind == "done" and self._voice_lang and data.get("text"):
             lang, self._voice_lang = self._voice_lang, None

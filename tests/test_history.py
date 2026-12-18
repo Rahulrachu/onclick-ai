@@ -26,3 +26,10 @@ def test_history_search(tmp_path, monkeypatch):
     assert [c["id"] for c in history.list_chats("HOUSE")] == [b]
     assert [c["id"] for c in history.list_chats("12 files")] == [a]
     assert history.list_chats("zzz") == []
+
+
+def test_answer_for_event_saves_failed_runs():
+    assert history.answer_for_event("done", {"text": "ok"}) == "ok"
+    assert history.answer_for_event("done", {"text": ""}) is None
+    assert "boom" in history.answer_for_event("error", {"text": "boom"})
+    assert history.answer_for_event("say", {"text": "x"}) is None

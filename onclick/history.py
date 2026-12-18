@@ -75,3 +75,17 @@ def as_messages(turns: list[dict]) -> list[dict]:
         if t.get("answer"):
             msgs.append({"role": "assistant", "content": t["answer"]})
     return msgs
+
+
+def answer_for_event(kind: str, data: dict) -> str | None:
+    """The text to save for a finished or failed run, or None for events that save nothing.
+
+    Failed runs are saved too, so a prompt that hit a model error is not lost and can be
+    reopened and continued from the history list.
+    """
+    text = (data or {}).get("text") or ""
+    if kind == "error":
+        return f"(Stopped by an error: {text})" if text else "(Stopped by an error.)"
+    if kind == "done":
+        return text or None
+    return None

@@ -33,3 +33,10 @@ def test_answer_for_event_saves_failed_runs():
     assert history.answer_for_event("done", {"text": ""}) is None
     assert "boom" in history.answer_for_event("error", {"text": "boom"})
     assert history.answer_for_event("say", {"text": "x"}) is None
+
+
+def test_ui_has_keyboard_shortcuts():
+    from pathlib import Path
+    html = (Path(__file__).parent.parent / "onclick" / "ui" / "index.html").read_text(encoding="utf-8")
+    for needle in ("ctrlKey&&k==='n'", "ctrlKey&&k==='h'", "'Escape'"):
+        assert needle in html

@@ -86,6 +86,7 @@ prompt → model plans → tool call → real action (browser / shell / Blender 
 - Desktop apps are driven by Windows UI Automation (named controls via ui_inspect/ui_act) with screenshot clicks as fallback. Verified in CI only on Notepad; apps with custom-drawn UIs (games, some Electron apps) still need screenshots.
 - Replies render basic markdown with a copy button, the plan checklist is shown, and chats are saved and can be reopened and searched from History (text only: reopened chats keep prompts and answers, not tool outputs). No onboarding yet.
 - Ctrl+Alt+Space (configurable via `hotkey` in config.json) brings the window to the front; a tray icon (Show/Quit) is also added; both are untested on a real desktop beyond unit tests.
+- In-app shortcuts: Ctrl+N new chat, Ctrl+H history, Ctrl+, settings, Ctrl+L focus input, Esc closes a dialog or stops a running task, Ctrl+Space mic.
 - The exe is unsigned, so Windows SmartScreen warns on first run (More info, then Run anyway).
 
 ## Roadmap

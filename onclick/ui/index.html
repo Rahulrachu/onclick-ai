@@ -216,6 +216,18 @@ window.onLevel=function(v){ $('lvl').style.width=Math.round(v*100)+'%'; };
 function toggleMic(){ if(busy||listening) return; api().listen($('lang').value).then(r=>{ if(r&&r.error){ alert(r.error); openSettings(); } }); }
 function saveLang(){ api().save_config({voice_language:$('lang').value}); }
 document.addEventListener('keydown',e=>{ if(e.ctrlKey && e.code==='Space'){ e.preventDefault(); toggleMic(); } });
+document.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(e.ctrlKey&&k==='n'){ e.preventDefault(); newChat(); }
+  else if(e.ctrlKey&&k==='h'){ e.preventDefault(); openHistory(); }
+  else if(e.ctrlKey&&k===','){ e.preventDefault(); openSettings(); }
+  else if(e.ctrlKey&&k==='l'){ e.preventDefault(); $('input').focus(); }
+  else if(e.key==='Escape'){
+    const o=document.querySelector('.ov.show');
+    if(o && o.id!=='ov-approve' && o.id!=='ov-ask'){ closeOv(o.id); }
+    else if(!o && busy){ sendOrStop(); }
+  }
+});
 
 let planCall=false;
 function renderPlan(steps){

@@ -285,7 +285,7 @@ function sendOrStop(){
 function useChip(el){ $('input').value=el.querySelector('span').textContent; autosize(); $('input').focus(); }
 async function openHistory(){
   const qe=$('hist-q'); const l=await api().list_history(qe?qe.value:'');
-  $('hist-list').innerHTML=l.length?l.map(c=>`<div class="chip" style="margin:6px 0;display:flex;justify-content:space-between;gap:10px"><span onclick="openChat('${c.id}')" style="cursor:pointer;flex:1">${esc(c.title)||'(untitled)'}<div class="small">${new Date(c.updated*1000).toLocaleString()} · ${c.turns} message${c.turns===1?'':'s'}</div></span><span onclick="delChat('${c.id}')" title="Delete" style="cursor:pointer">🗑</span></div>`).join(''):'<p class="small">'+(qe&&qe.value?'No chats match.':'No saved chats yet.')+'</p>';
+  $('hist-list').innerHTML=l.length?l.map(c=>`<div class="chip" style="margin:6px 0;display:flex;justify-content:space-between;gap:10px"><span onclick="openChat('${c.id}')" style="cursor:pointer;flex:1">${esc(c.title)||'(untitled)'}<div class="small">${new Date(c.updated*1000).toLocaleString()} · ${c.turns} message${c.turns===1?'':'s'}</div></span><span onclick="expChat('${c.id}')" title="Export as Markdown" style="cursor:pointer">⬇</span><span onclick="delChat('${c.id}')" title="Delete" style="cursor:pointer">🗑</span></div>`).join(''):'<p class="small">'+(qe&&qe.value?'No chats match.':'No saved chats yet.')+'</p>';
   $('ov-hist').classList.add('show');
 }
 async function openChat(id){
@@ -294,6 +294,7 @@ async function openChat(id){
   for(const t of d.turns){ addUser(t.prompt); turn.querySelector('.typing').remove(); turn.querySelector('details').remove(); addText(turn.querySelector('.out'),t.answer); }
   setBusy(false);
 }
+async function expChat(id){ const p=await api().export_chat(id); if(p) api().open_path(p); }
 async function delChat(id){ await api().delete_chat(id); openHistory(); }
 function newChat(){ if(busy) return; api().new_chat(); $('feed').innerHTML=''; location.reload(); }
 function autosize(){ const t=$('input'); t.style.height='auto'; t.style.height=Math.min(t.scrollHeight,180)+'px'; }

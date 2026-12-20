@@ -40,3 +40,13 @@ def test_ui_has_keyboard_shortcuts():
     html = (Path(__file__).parent.parent / "onclick" / "ui" / "index.html").read_text(encoding="utf-8")
     for needle in ("ctrlKey&&k==='n'", "ctrlKey&&k==='h'", "'Escape'"):
         assert needle in html
+
+
+def test_export_markdown(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    cid = history.new_id()
+    history.add_turn(cid, "render a house", "Saved house.png")
+    md = history.export_markdown(cid)
+    assert "render a house" in md and "Saved house.png" in md and md.startswith("# ")
+    assert history.export_markdown("nope") is None

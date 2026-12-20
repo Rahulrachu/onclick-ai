@@ -139,6 +139,18 @@ class Bridge:
         history.delete(chat_id)
         return True
 
+    def export_chat(self, chat_id: str):
+        """Write a saved chat to ~/Documents (or ~) as Markdown; returns the file path."""
+        md = history.export_markdown(chat_id)
+        if md is None:
+            return None
+        base = Path.home() / "Documents"
+        if not base.is_dir():
+            base = Path.home()
+        dest = base / f"OnClickAI-chat-{Path(chat_id).name}.md"
+        dest.write_text(md, encoding="utf-8")
+        return str(dest)
+
     def answer(self, value):
         self._answer.put(value)
 

@@ -89,3 +89,14 @@ def answer_for_event(kind: str, data: dict) -> str | None:
     if kind == "done":
         return text or None
     return None
+
+
+def export_markdown(chat_id: str) -> str | None:
+    """A saved chat as a Markdown document, or None if it does not exist."""
+    d = load(chat_id)
+    if not d:
+        return None
+    out = [f"# {d.get('title') or 'OnClick AI chat'}", ""]
+    for t in d.get("turns", []):
+        out += ["## You", "", t.get("prompt", ""), "", "## OnClick AI", "", t.get("answer") or "(no answer)", ""]
+    return "\n".join(out)

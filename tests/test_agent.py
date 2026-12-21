@@ -122,3 +122,14 @@ def test_repeated_identical_call_gets_loop_nudge(tmp_path):
     tools = [m["content"] for m in agent.messages if m["role"] == "tool"]
     assert "looping" not in tools[1]
     assert "looping" in tools[2]
+
+
+def test_empty_reply_gets_one_nudge(tmp_path):
+    agent, _ = make(tmp_path, [LLMReply(text=""), LLMReply(text="Finished.")])
+    assert agent.run("hi") == "Finished."
+    assert any("empty" in str(m.get("content")) for m in agent.messages if m["role"] == "user")
+
+
+def test_empty_reply_twice_ends(tmp_path):
+    agent, _ = make(tmp_path, [LLMReply(text=""), LLMReply(text="")])
+    assert agent.run("hi") == ""

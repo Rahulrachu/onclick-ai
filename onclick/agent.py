@@ -80,6 +80,7 @@ class Agent:
         self.stop_requested = False
         self.messages.append({"role": "user", "content": prompt})
         tools = self.registry.schemas()
+        empty_nudged = False
         for step in range(1, self.ctx.cfg.max_steps + 1):
             if self.stop_requested:
                 self.on_event("done", {"text": "Stopped."})
@@ -93,6 +94,11 @@ class Agent:
             self.messages.append(reply.raw_assistant)
             if reply.text:
                 self.on_event("say", {"text": reply.text})
+            if not reply.tool_calls and not reply.text.strip() and not empty_nudged:
+                # Some models occasionally return nothing; ask once for a real answer instead of finishing blank.
+                empty_nudged = True
+                self.messages.append({"role": "user", "content": "Your last reply was empty. Continue the task with a tool call, or give the final summary."})
+                continue
             if not reply.tool_calls:
                 self.on_event("done", {"text": reply.text})
                 return reply.text

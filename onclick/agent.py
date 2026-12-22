@@ -107,7 +107,11 @@ class Agent:
             images = []
             for call in reply.tool_calls:
                 self.on_event("tool", {"name": call.name, "args": call.arguments})
-                result = self._execute(call.name, call.arguments)
+                if self.stop_requested:
+                    # Every tool_call needs a tool result or the next request fails with HTTP 400.
+                    result = ToolResult("Skipped: the user pressed Stop.")
+                else:
+                    result = self._execute(call.name, call.arguments)
                 result = self._track_failure(call.name, result)
                 result = self._track_repeat(call.name, call.arguments, result)
                 self.on_event("result", {"name": call.name, "text": result.text[:600], "files": result.files,

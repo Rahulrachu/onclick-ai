@@ -86,6 +86,8 @@ class Agent:
                 self.on_event("done", {"text": "Stopped."})
                 return "Stopped."
             self.on_event("thinking", {"step": step})
+            if step == self.ctx.cfg.max_steps and self.ctx.cfg.max_steps > 3:
+                self.messages.append({"role": "user", "content": "This is your last step before the step limit. Do not start anything new: reply with a short summary of what is done and what remains."})
             try:
                 reply = self.client.chat(self.messages, tools)
             except LLMError as e:

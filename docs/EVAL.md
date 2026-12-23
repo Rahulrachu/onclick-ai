@@ -9,6 +9,15 @@ Written by CI (tests/eval/run_eval.py). Newest first.
 | task | result | tool calls | seconds | note |
 |---|---|---|---|---|
 | write_file | pass | 1 | 149 |  |
+| fetch_fact | pass | 1 | 129 |  |
+| run_code | pass | 3 | 151 |  |
+| organize | pass | 2 | 132 |  |
+
+## 2026-12-23 - ollama/qwen2.5:7b: 4/4 passed
+
+| task | result | tool calls | seconds | note |
+|---|---|---|---|---|
+| write_file | pass | 1 | 149 |  |
 | fetch_fact | pass | 1 | 124 |  |
 | run_code | pass | 3 | 148 |  |
 | organize | pass | 2 | 128 |  |

@@ -34,6 +34,18 @@ class LLMReply:
     raw_assistant: dict = field(default_factory=dict)  # message to append to history
 
 
+def _retry_delay(r, attempt: int) -> float:
+    """Honor a numeric Retry-After header (capped at 60s), else exponential backoff."""
+    try:
+        headers = getattr(r, "headers", None) or {}
+        ra = headers.get("Retry-After")
+        if ra is not None:
+            return max(0.0, min(float(ra), 60.0))
+    except (TypeError, ValueError):
+        pass
+    return 2 ** attempt * 2
+
+
 def _post(url: str, headers: dict, body: dict, timeout: int = 180) -> dict:
     last = None
     for attempt in range(4):
@@ -45,11 +57,14 @@ def _post(url: str, headers: dict, body: dict, timeout: int = 180) -> dict:
             continue
         if r.status_code in (429, 500, 502, 503, 529):
             last = f"HTTP {r.status_code}: {r.text[:300]}"
-            time.sleep(2 ** attempt * 2)
+            time.sleep(_retry_delay(r, attempt))
             continue
         if r.status_code >= 400:
             raise LLMError(f"HTTP {r.status_code}: {r.text[:800]}")
-        return r.json()
+        try:
+            return r.json()
+        except ValueError:
+            raise LLMError(f"Model returned a non-JSON response: {r.text[:300]}")
     raise LLMError(f"Model request failed after retries: {last}")
 
 

@@ -50,3 +50,14 @@ def test_export_markdown(tmp_path, monkeypatch):
     md = history.export_markdown(cid)
     assert "render a house" in md and "Saved house.png" in md and md.startswith("# ")
     assert history.export_markdown("nope") is None
+
+
+def test_rename_chat(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    cid = history.new_id()
+    history.add_turn(cid, "tidy my downloads", "Done.")
+    assert history.rename(cid, "  Downloads   cleanup ")
+    assert history.list_chats()[0]["title"] == "Downloads cleanup"
+    assert not history.rename(cid, "   ") and not history.rename("nope", "x")
+    assert len(history.load(cid)["turns"]) == 1

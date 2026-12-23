@@ -135,6 +135,9 @@ class Bridge:
         self._jobs.put(("reset", None))
         return d
 
+    def rename_chat(self, chat_id: str, title: str):
+        return history.rename(chat_id, title)
+
     def delete_chat(self, chat_id: str):
         history.delete(chat_id)
         return True

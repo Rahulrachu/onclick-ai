@@ -63,6 +63,17 @@ def load(chat_id: str) -> dict | None:
         return None
 
 
+def rename(chat_id: str, title: str) -> bool:
+    """Give a saved chat a new title (trimmed, max 80 chars). False if missing or blank."""
+    title = " ".join((title or "").split())[:80]
+    d = load(chat_id)
+    if not d or not title:
+        return False
+    d["title"] = title
+    (_dir() / f"{Path(chat_id).name}.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    return True
+
+
 def delete(chat_id: str) -> None:
     (_dir() / f"{Path(chat_id).name}.json").unlink(missing_ok=True)
 

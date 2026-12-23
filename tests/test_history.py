@@ -61,3 +61,11 @@ def test_rename_chat(tmp_path, monkeypatch):
     assert history.list_chats()[0]["title"] == "Downloads cleanup"
     assert not history.rename(cid, "   ") and not history.rename("nope", "x")
     assert len(history.load(cid)["turns"]) == 1
+
+
+def test_as_messages_caps_context():
+    turns = [{"prompt": f"p{i}", "answer": "x" * 5000} for i in range(30)]
+    msgs = history.as_messages(turns)
+    assert len(msgs) == 2 * history.MAX_CONTEXT_TURNS
+    assert msgs[0]["content"] == "p18"
+    assert len(msgs[1]["content"]) < 2100 and msgs[1]["content"].endswith("[shortened]")

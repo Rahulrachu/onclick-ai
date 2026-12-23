@@ -78,13 +78,24 @@ def delete(chat_id: str) -> None:
     (_dir() / f"{Path(chat_id).name}.json").unlink(missing_ok=True)
 
 
+MAX_CONTEXT_TURNS = 12
+MAX_ANSWER_CHARS = 2000
+
+
 def as_messages(turns: list[dict]) -> list[dict]:
-    """Prior turns as plain chat messages so a reopened chat keeps its context."""
+    """Prior turns as plain chat messages so a reopened chat keeps its context.
+
+    Only the latest MAX_CONTEXT_TURNS turns are kept and very long answers are
+    shortened, so continuing a long chat does not blow the model's context.
+    """
     msgs = []
-    for t in turns:
+    for t in turns[-MAX_CONTEXT_TURNS:]:
         msgs.append({"role": "user", "content": t["prompt"]})
         if t.get("answer"):
-            msgs.append({"role": "assistant", "content": t["answer"]})
+            a = t["answer"]
+            if len(a) > MAX_ANSWER_CHARS:
+                a = a[:MAX_ANSWER_CHARS] + " …[shortened]"
+            msgs.append({"role": "assistant", "content": a})
     return msgs
 
 

@@ -64,6 +64,8 @@ class Agent:
         tool = self.registry.get(name)
         if tool is None:
             return ToolResult(f"Unknown tool {name}. Available: {', '.join(self.registry.tools)}")
+        if "_raw" in args:
+            return ToolResult(f"Bad arguments for {name}: the arguments were not valid JSON ({str(args['_raw'])[:200]!r}). Call it again with a valid JSON object.")
         reason = tool.risk_reason(args)
         if reason and not self.ctx.cfg.auto_approve_risky:
             self.on_event("approval", {"tool": name, "args": args, "reason": reason})

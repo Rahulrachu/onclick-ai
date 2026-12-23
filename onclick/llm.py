@@ -150,8 +150,13 @@ class AnthropicClient:
                 if m.get("content"):
                     blocks.append({"type": "text", "text": m["content"]})
                 for tc in m.get("tool_calls") or []:
-                    blocks.append({"type": "tool_use", "id": tc["id"], "name": tc["function"]["name"],
-                                   "input": json.loads(tc["function"]["arguments"] or "{}")})
+                    try:
+                        tool_input = json.loads(tc["function"]["arguments"] or "{}")
+                    except json.JSONDecodeError:  # malformed args from the model must not crash the next request
+                        tool_input = {}
+                    if not isinstance(tool_input, dict):
+                        tool_input = {}
+                    blocks.append({"type": "tool_use", "id": tc["id"], "name": tc["function"]["name"], "input": tool_input})
                 push("assistant", blocks or [{"type": "text", "text": "."}])
             elif role == "tool":
                 push("user", [{"type": "tool_result", "tool_use_id": m["tool_call_id"], "content": m["content"]}])

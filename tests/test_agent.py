@@ -133,3 +133,13 @@ def test_empty_reply_gets_one_nudge(tmp_path):
 def test_empty_reply_twice_ends(tmp_path):
     agent, _ = make(tmp_path, [LLMReply(text=""), LLMReply(text="")])
     assert agent.run("hi") == ""
+
+
+def test_invalid_json_args_get_clear_error(tmp_path):
+    agent, events = make(tmp_path, [
+        LLMReply(tool_calls=[ToolCall("1", "write_file", {"_raw": "{oops"})]),
+        LLMReply(text="ok"),
+    ])
+    agent.run("go")
+    tool_msgs = [m for m in agent.messages if m.get("role") == "tool"]
+    assert "not valid JSON" in tool_msgs[0]["content"]

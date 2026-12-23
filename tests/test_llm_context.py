@@ -105,3 +105,12 @@ def test_long_browser_task_keeps_context_bounded(tmp_path):
     # Without trimming 30 pages would be ~240k chars; each extra page now costs well under 1k.
     assert client.sizes[-1] < 45000
     assert (client.sizes[30] - client.sizes[10]) / 20 < 1000
+
+
+def test_malformed_tool_args_do_not_crash_anthropic_convert():
+    from onclick.llm import AnthropicClient
+    msgs = [{"role": "user", "content": "hi"},
+            {"role": "assistant", "content": "", "tool_calls": [{"id": "a", "type": "function", "function": {"name": "x", "arguments": "{bad json"}}]},
+            {"role": "tool", "tool_call_id": "a", "content": "err"}]
+    _, out = AnthropicClient._convert(msgs)
+    assert out[1]["content"][0]["input"] == {}

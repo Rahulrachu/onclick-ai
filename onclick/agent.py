@@ -42,6 +42,17 @@ Event = Callable[[str, dict], None]
 Approve = Callable[[str, dict, str], bool]
 
 
+MAX_RESULT_CHARS = 20000
+
+
+def clip_result(text: str, limit: int = MAX_RESULT_CHARS) -> str:
+    """Keep the head and tail of a huge tool output so one step cannot flood the context."""
+    if len(text) <= limit:
+        return text
+    head, tail = int(limit * 0.6), int(limit * 0.4)
+    return f"{text[:head]}\n...[{len(text) - head - tail} characters omitted]...\n{text[-tail:]}"
+
+
 class Agent:
     def __init__(self, ctx: Context, on_event: Event | None = None, approve: Approve | None = None, client=None):
         self.ctx = ctx
@@ -123,7 +134,7 @@ class Agent:
                 self.on_event("result", {"name": call.name, "text": result.text[:600], "files": result.files,
                                          "has_image": bool(result.image_png),
                                          "image": result.image_data_url() if call.name in ("blender_run_script", "browser_screenshot", "screenshot") else None})
-                tool_msg = {"role": "tool", "tool_call_id": call.id, "content": result.text}
+                tool_msg = {"role": "tool", "tool_call_id": call.id, "content": clip_result(result.text)}
                 self.messages.append(tool_msg)
                 self._tool_names[id(tool_msg)] = call.name
                 if result.image_png:

@@ -88,6 +88,7 @@ prompt → model plans → tool call → real action (browser / shell / Blender 
 - Ctrl+Alt+Space (configurable via `hotkey` in config.json) brings the window to the front; a tray icon (Show/Quit) is also added; both are untested on a real desktop beyond unit tests.
 - In-app shortcuts: Ctrl+N new chat, Ctrl+H history, Ctrl+, settings, Ctrl+L focus input, Esc closes a dialog or stops a running task, Ctrl+Space mic.
 - History: search, rename (✎), export as Markdown, delete.
+- Any single tool output is clipped to 20k characters (head and tail kept) so one huge command cannot flood the context.
 - The exe is unsigned, so Windows SmartScreen warns on first run (More info, then Run anyway).
 
 ## Roadmap

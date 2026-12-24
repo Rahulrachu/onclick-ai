@@ -45,7 +45,7 @@ Everything it makes is saved in `C:\Users\<you>\OnClickAI\`.
 ## Safety
 
 - It **always asks you first** before clicking anything that pays, books, orders, sends, or publishes, and before commands that delete or change system data.
-- It never types card numbers. You finish payment yourself in the open browser.
+- It never types card numbers: typing tools hard-refuse any Luhn-valid card number, even if approved. You finish payment yourself in the open browser.
 - It asks you for details only you know (dates, names, which option) instead of guessing.
 - **Emergency stop:** slam the mouse into any screen corner, or press Stop.
 

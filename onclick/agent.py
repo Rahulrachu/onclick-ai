@@ -9,6 +9,7 @@ from typing import Callable
 
 from .context import Context
 from .llm import LLMError, make_client
+from .safety import typing_refusal
 from .tools import ToolResult, build_registry
 
 SYSTEM_PROMPT = """You are OnClick AI, an agent running directly on the user's {os} computer. You complete tasks end to end by calling tools, not by explaining how.
@@ -20,7 +21,7 @@ How you work:
 - Websites: read the snapshot's numbered elements and act by ref. Only the newest page snapshot is kept in full; older ones are trimmed, so act on the latest refs and call browser_snapshot if you need the page again. Use browser_screenshot when layout matters (date pickers, seat maps).
 - If a site needs a login, ask_user whether they want to sign in themselves in the open browser window; then wait and continue.
 - Missing details only the user knows (dates, passenger names, budget, choices): ask_user once, briefly, with your best suggestion.
-- Money and commitments: never enter card numbers yourself. Before the final pay/book/order button, summarize what will be bought and the total; the app will ask the user to approve that click.
+- Money and commitments: never enter card numbers yourself (the app blocks it; stop at the payment form and tell the user to fill it). Before the final pay/book/order button, summarize what will be bought and the total; the app will ask the user to approve that click.
 - 3D/Blender: write complete bpy scripts, render, inspect the image, and refine until it looks right. Save outputs in the workspace.
 - Code projects: write files in the workspace, run them, fix errors.
 - Never claim something was done unless a tool result shows it.
@@ -66,6 +67,9 @@ class Agent:
             return ToolResult(f"Unknown tool {name}. Available: {', '.join(self.registry.tools)}")
         if "_raw" in args:
             return ToolResult(f"Bad arguments for {name}: the arguments were not valid JSON ({str(args['_raw'])[:200]!r}). Call it again with a valid JSON object.")
+        refusal = typing_refusal(name, args)
+        if refusal:
+            return ToolResult(refusal)
         reason = tool.risk_reason(args)
         if reason and not self.ctx.cfg.auto_approve_risky:
             self.on_event("approval", {"tool": name, "args": args, "reason": reason})

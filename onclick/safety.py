@@ -13,7 +13,9 @@ SEND_WORDS = re.compile(r"\b(send|post|publish|tweet|reply all|submit applicatio
 DESTRUCTIVE_CMD = re.compile(
     r"(\brm\s+-[a-z]*r|\brmdir\b|\bdel\b|\berase\b|remove-item|\bformat\b|diskpart|\bshutdown\b|\breg\s+delete|"
     r"stop-computer|restart-computer|clear-disk|\bmkfs|\bdd\s+if=|git\s+push\s+.*--force|git\s+reset\s+--hard|"
-    r"set-executionpolicy|bcdedit|cipher\s+/w|takeown|icacls)",
+    r"set-executionpolicy|bcdedit|cipher\s+/w|takeown|icacls|"
+    r"\brd\s+/s|taskkill|stop-process|\bnet\s+user|\breg\s+(add|import)|clear-content|"
+    r"(curl|wget|iwr|invoke-webrequest)\b.*\|\s*(sh|bash|iex|invoke-expression)\b|\biex\b\s*\(|invoke-expression)",
     re.I,
 )
 
